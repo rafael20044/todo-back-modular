@@ -57,7 +57,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Iniciar sesión", description = "Valida credenciales, devuelve el accessToken JWT en el cuerpo JSON y almacena el refreshToken en la cookie HttpOnly 'token'")
+    @Operation(summary = "Iniciar sesión", description = "Valida credenciales, devuelve el accessToken JWT y el UUID del usuario (id) en el cuerpo JSON, y almacena el refreshToken en la cookie HttpOnly 'token'")
     public ResponseEntity<ResponseAuthDto> login(@RequestBody LoginDto dto) {
         log.info("POST /auth/login - Login request received for email: " + dto.email());
         var data = this.loginUseCase.login(AuthMapperController.toServiceDto(dto));
@@ -66,7 +66,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    @Operation(summary = "Renovar Access Token", description = "Lee la cookie HttpOnly 'token', revoca el refreshToken anterior, emite uno nuevo en Set-Cookie y devuelve un nuevo accessToken")
+    @Operation(summary = "Renovar Access Token", description = "Lee la cookie HttpOnly 'token', revoca el refreshToken anterior, emite uno nuevo en Set-Cookie y devuelve un nuevo accessToken junto con el UUID del usuario (id)")
     public ResponseEntity<ResponseAuthDto> refresh(@CookieValue(name = "token") String refreshToken) {
         log.info("POST /auth/refresh - Refresh token rotation request received");
         var data = this.refreshTokenUseCase.refresh(AuthMapperController.toServiceDto(refreshToken));

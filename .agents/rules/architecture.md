@@ -101,7 +101,7 @@ com.rafael.todo/
 - **Endpoint Unificado de Listados (`findAll`)**: Un único endpoint `GET` que recibe filtros opcionales como `@RequestParam` y paginación (`page`, `size`), retornando `ResponseEntity<Page<ResponseDto>>`.
 - **Eliminación (`DELETE`)**: Siempre retorna `ResponseEntity<Void>` con status HTTP 204 (`ResponseEntity.noContent().build()`).
 - **Gestión de Cookies `HttpOnly` (`AuthController`)**:
-  - En `login` y `refresh`, el controlador recibe `AuthTokensDtoService` del servicio, adjunta el `refreshToken` en una cookie `HttpOnly` (`ResponseCookie` en cabecera `HttpHeaders.SET_COOKIE` con nombre `MyConst.COOKIE_NAME.getValue()`) y devuelve únicamente el `accessToken` en el cuerpo JSON (`ResponseAuthDto`).
+  - En `login` y `refresh`, el controlador recibe `AuthTokensDtoService` del servicio, adjunta el `refreshToken` en una cookie `HttpOnly` (`ResponseCookie` en cabecera `HttpHeaders.SET_COOKIE` con nombre `MyConst.COOKIE_NAME.getValue()`) y devuelve el `accessToken` junto con el `id` (`UUID` del usuario) en el cuerpo JSON (`ResponseAuthDto`).
   - En `logout`, el controlador recibe la cookie con `@CookieValue(name = "token")` y devuelve status 204 limpiando la cookie con `.maxAge(0)`.
 - DTOs de entrada (`Create...Dto`, `Update...Dto`, `LoginDto`) y de salida (`Response...Dto`) implementados como `record`s.
 - Mappers estáticos en subpaquete `mapper/`.
