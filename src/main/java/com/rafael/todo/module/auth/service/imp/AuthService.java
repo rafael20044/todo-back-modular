@@ -66,32 +66,32 @@ public class AuthService implements
     @Transactional
     public AuthTokensDtoService login(LoginDtoService dto) {
         log.info("Authenticating user with email: " + dto.email());
-        var model = this.findUserUseCase.findByEmail(dto.email());
+        var user = this.findUserUseCase.findByEmail(dto.email());
 
-        if (!model.getAccountValue()) {
+        if (!user.getAccountValue()) {
             log.warning("Login rejected - account is disabled for email: " + dto.email());
             throw AuthCredentialsException.accountDisabled();
         }
-        if (!passwordEncoder.matches(dto.password(), model.getPasswordValue())) {
+        if (!passwordEncoder.matches(dto.password(), user.getPasswordValue())) {
             log.warning("Login rejected - invalid credentials for email: " + dto.email());
             throw AuthCredentialsException.invalidCredentials();
         }
 
         var accessToken = this.jwtService.generateAccessToken(
-                model.getIdValue(),
-                model.getEmailValue(),
-                model.getRoleValue().getValue()
+                user.getIdValue(),
+                user.getEmailValue(),
+                user.getRoleValue().getValue()
         );
         var refreshToken = this.jwtService.generateRefreshToken();
         var expireAt = this.jwtService.calculateRefreshTokenExpiration();
 
         var refreshTokenModel = RefreshTokenMapperService.toRefreshTokenModel(
-                new CreateRefreshTokenDtoService(model.getIdValue(), refreshToken, expireAt)
+                new CreateRefreshTokenDtoService(user.getIdValue(), refreshToken, expireAt)
         );
         this.createRefreshTokenAdapter.create(refreshTokenModel);
-        log.info("Login successful and refresh token issued for user: " + model.getIdValue());
+        log.info("Login successful and refresh token issued for user: " + user.getIdValue());
 
-        return new AuthTokensDtoService(accessToken, refreshToken, expireAt);
+        return new AuthTokensDtoService(accessToken, refreshToken, expireAt, user.getIdValue());
     }
 
     @Override
@@ -123,7 +123,7 @@ public class AuthService implements
         this.createRefreshTokenAdapter.create(refreshTokenModel);
         log.info("Refresh token rotated successfully for user: " + user.getIdValue());
 
-        return new AuthTokensDtoService(accessToken, refreshToken, expireAt);
+        return new AuthTokensDtoService(accessToken, refreshToken, expireAt, user.getIdValue());
     }
 
     @Override

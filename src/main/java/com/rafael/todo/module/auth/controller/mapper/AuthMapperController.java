@@ -27,7 +27,7 @@ public final class AuthMapperController {
     }
 
     public static ResponseAuthDto toResponseDto(AuthTokensDtoService dto) {
-        return new ResponseAuthDto(dto.accessToken());
+        return new ResponseAuthDto(dto.accessToken(), dto.id());
     }
 
     public static ResponseRefreshTokenDto toResponseDto(RefreshTokenModel model) {

@@ -88,12 +88,13 @@ class AuthControllerTest {
     }
 
     @Test
-    @DisplayName("POST /auth/login - Should return 200 OK with accessToken in JSON and HttpOnly refreshToken cookie")
+    @DisplayName("POST /auth/login - Should return 200 OK with accessToken and user id in JSON and HttpOnly refreshToken cookie")
     void shouldLoginAndSetHttpOnlyCookie() throws Exception {
         var authTokens = new AuthTokensDtoService(
                 "jwt-access-token",
                 "refresh-token-123",
-                LocalDateTime.now().plusDays(7)
+                LocalDateTime.now().plusDays(7),
+                userId
         );
         when(loginUseCase.login(any(LoginDtoService.class))).thenReturn(authTokens);
 
@@ -111,7 +112,8 @@ class AuthControllerTest {
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("token=refresh-token-123")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Strict")))
-                .andExpect(jsonPath("$.accessToken").value("jwt-access-token"));
+                .andExpect(jsonPath("$.accessToken").value("jwt-access-token"))
+                .andExpect(jsonPath("$.id").value(userId.toString()));
     }
 
     @Test
@@ -136,12 +138,13 @@ class AuthControllerTest {
     }
 
     @Test
-    @DisplayName("POST /auth/refresh - Should read 'token' cookie and return rotated cookie + new accessToken")
+    @DisplayName("POST /auth/refresh - Should read 'token' cookie and return rotated cookie + new accessToken and user id")
     void shouldRefreshTokenFromCookie() throws Exception {
         var rotatedTokens = new AuthTokensDtoService(
                 "new-jwt-access-token",
                 "rotated-refresh-token",
-                LocalDateTime.now().plusDays(7)
+                LocalDateTime.now().plusDays(7),
+                userId
         );
         when(refreshTokenUseCase.refresh(any(RefreshTokenRequestDtoService.class))).thenReturn(rotatedTokens);
 
@@ -150,7 +153,8 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("token=rotated-refresh-token")))
                 .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
-                .andExpect(jsonPath("$.accessToken").value("new-jwt-access-token"));
+                .andExpect(jsonPath("$.accessToken").value("new-jwt-access-token"))
+                .andExpect(jsonPath("$.id").value(userId.toString()));
     }
 
     @Test

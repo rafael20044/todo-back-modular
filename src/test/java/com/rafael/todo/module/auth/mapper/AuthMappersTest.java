@@ -88,11 +88,12 @@ class AuthMappersTest {
         var refreshServiceDto = AuthMapperController.toServiceDto("refresh-token-value");
         assertEquals("refresh-token-value", refreshServiceDto.refreshToken());
 
-        var authTokensDto = new AuthTokensDtoService("jwt-access-token", "refresh-token-value", LocalDateTime.now().plusDays(7));
+        var userId = UUID.randomUUID();
+        var authTokensDto = new AuthTokensDtoService("jwt-access-token", "refresh-token-value", LocalDateTime.now().plusDays(7), userId);
         var responseAuthDto = AuthMapperController.toResponseDto(authTokensDto);
         assertEquals("jwt-access-token", responseAuthDto.accessToken());
+        assertEquals(userId, responseAuthDto.id());
 
-        var userId = UUID.randomUUID();
         var createdAt = LocalDateTime.now();
         var expiresAt = LocalDateTime.now().plusDays(7);
         var model = RefreshTokenModel.reconstitute(

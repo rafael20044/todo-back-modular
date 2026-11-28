@@ -44,7 +44,8 @@ Set-Cookie: token=9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d; Path=/; Max-Age=604800; 
 **Response Body (`200 OK` - `ResponseAuthDto`):**
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "id": "550e8400-e29b-41d4-a716-446655440000"
 }
 ```
 > Nota: El `refreshToken` nunca se expone en el cuerpo JSON; viaja exclusivamente en la cookie `HttpOnly` llamada `token`.

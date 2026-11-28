@@ -102,6 +102,7 @@ class AuthServiceTest {
         assertEquals("jwt-access-token", result.accessToken());
         assertEquals("raw-refresh-token", result.refreshToken());
         assertEquals(expiresAt, result.expiresAt());
+        assertEquals(activeUser.getIdValue(), result.id());
 
         var captor = ArgumentCaptor.forClass(RefreshTokenModel.class);
         verify(createRefreshTokenAdapter).create(captor.capture());
@@ -162,6 +163,7 @@ class AuthServiceTest {
         assertEquals("new-access-token", result.accessToken());
         assertEquals("new-refresh-token", result.refreshToken());
         assertEquals(newExpiresAt, result.expiresAt());
+        assertEquals(activeUser.getIdValue(), result.id());
 
         var updateCaptor = ArgumentCaptor.forClass(RefreshTokenModel.class);
         verify(updateRefreshTokenAdapter).update(updateCaptor.capture());
